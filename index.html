@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
@@ -234,6 +235,203 @@
       <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-12 px-4 rounded-2xl bg-bgCard/50 border border-dashed border-borderSubtle">
         <svg class="w-10 h-10 text-textMuted mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <p class="text-sm font-medium text-white">Nenhum e-book encontrado</p>
+        <p class="text-xs text-textMuted mt-1 max-w-xs">
+          Importe um arquivo PDF da memória do seu dispositivo ou limpe os filtros de busca.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTÃO FIXO INFERIOR: IMPORTAR PDF DO CELULAR -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 pt-6 pb-5 px-4 pointer-events-none">
+    <div class="w-full max-w-2xl mx-auto pointer-events-auto">
+      <button id="btn-open-import"
+        class="w-full theme-accent-btn font-semibold text-xs tracking-widest uppercase py-4 rounded-2xl shadow-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        Importar PDF do Celular
+      </button>
+    </div>
+  </div>
+
+  <!-- INPUT OCULTO PARA ARQUIVOS PDF -->
+  <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+
+  <!-- =========================================================
+       MODAL: NOVA PASTA
+       ========================================================= -->
+  <div id="modal-folder" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-md theme-card border rounded-t-3xl sm:rounded-3xl p-6 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-semibold">Nova Pasta</h3>
+        <button data-close="modal-folder" class="p-1.5 theme-muted hover:text-white rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="form-folder" class="space-y-4">
+        <div>
+          <label for="input-folder-name" class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-1.5">
+            Nome da pasta
+          </label>
+          <input
+            id="input-folder-name"
+            type="text"
+            required
+            placeholder="Ex: Ficção Científica, Estudos..."
+            class="w-full theme-input border rounded-xl px-4 py-3 text-sm placeholder-neutral-500 focus:outline-none focus:border-white/40 transition-colors"
+          />
+        </div>
+        <button type="submit"
+          class="w-full theme-accent-btn font-semibold text-xs tracking-widest uppercase py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all">
+          Criar Pasta
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: IMPORTAR PDF / LINK
+       ========================================================= -->
+  <div id="modal-import" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-md theme-card border rounded-t-3xl sm:rounded-3xl p-6 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-semibold">Adicionar à Biblioteca</h3>
+        <button data-close="modal-import" class="p-1.5 theme-muted hover:text-white rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Abas: Arquivo PDF vs Link / Site -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/30 border theme-border mb-4">
+        <button type="button" id="tab-import-pdf" class="py-2 rounded-lg text-xs font-semibold theme-accent-btn transition-all">
+          Arquivo PDF
+        </button>
+        <button type="button" id="tab-import-link" class="py-2 rounded-lg text-xs font-semibold theme-muted hover:text-white transition-all">
+          Link / Site
+        </button>
+      </div>
+
+      <form id="form-import" class="space-y-4">
+        <!-- Seção PDF -->
+        <div id="import-section-pdf">
+          <label class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-2">
+            Arquivo PDF
+          </label>
+          <button type="button" id="btn-pick-file"
+            class="w-full theme-input border border-dashed rounded-xl px-4 py-4 text-left flex items-center gap-3 hover:border-white/40 transition-colors">
+            <svg class="w-5 h-5 theme-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+            <span id="selected-file-name" class="text-xs text-textMuted truncate">
+              Toque para selecionar um arquivo .pdf...
+            </span>
+          </button>
+        </div>
+
+        <!-- Seção Link / Site -->
+        <div id="import-section-link" class="hidden">
+          <label for="input-book-url" class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-1.5">
+            Endereço do Link (URL)
+          </label>
+          <input
+            id="input-book-url"
+            type="url"
+            placeholder="https://www.google.com/..."
+            class="w-full theme-input border rounded-xl px-4 py-3 text-sm placeholder-neutral-500 focus:outline-none focus:border-white/40 transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="input-book-title" class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-1.5">
+            Título do livro ou link
+          </label>
+          <input
+            id="input-book-title"
+            type="text"
+            required
+            placeholder="Ex: Clean Code"
+            class="w-full theme-input border rounded-xl px-4 py-3 text-sm placeholder-neutral-500 focus:outline-none focus:border-white/40 transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="input-book-author" class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-1.5">
+            Autor (opcional)
+          </label>
+          <input
+            id="input-book-author"
+            type="text"
+            placeholder="Ex: Robert C. Martin"
+            class="w-full theme-input border rounded-xl px-4 py-3 text-sm placeholder-neutral-500 focus:outline-none focus:border-white/40 transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="input-book-folder" class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-1.5">
+            Pasta
+          </label>
+          <select
+            id="input-book-folder"
+            class="w-full theme-input border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/40 transition-colors">
+          </select>
+        </div>
+
+        <button type="submit" id="btn-submit-import"
+          class="w-full theme-accent-btn font-semibold text-xs tracking-widest uppercase py-3.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all">
+          Salvar no Dispositivo (Offline)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: TEMAS, CORES & ÁUDIO 8-BIT
+       ========================================================= -->
+  <div id="modal-theme" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-md theme-card border rounded-t-3xl sm:rounded-3xl p-6 animate-fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-base font-semibold">Aparência &amp; Sons</h3>
+        <button data-close="modal-theme" class="p-1.5 theme-muted hover:text-white rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Temas do App -->
+      <div class="mb-5">
+        <label class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-2.5">Tema do Aplicativo</label>
+        <div id="theme-presets" class="grid grid-cols-2 gap-2.5">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Cor do Container dos Livros -->
+      <div class="mb-5">
+        <label class="block text-[11px] font-semibold uppercase tracking-widest theme-muted mb-2.5">Cor do Botão / Cartão do Livro</label>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div id="book-color-swatches" class="flex items-center gap-2 flex-wrap">
+            <!-- Swatches via JS -->
+          </div>
+          <label class="flex items-center gap-1.5 text-xs theme-muted cursor-pointer ml-1">
+            <input id="custom-book-color" type="color" class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0" />
+            <span>Livre</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Controle de Som 8-bit -->
+      <div class="pt-4 border-t theme-border flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium">Efeitos Sonoros 8-bit</p>
+          <p class="text-[11px] theme-mulinecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
         </svg>
         <p class="text-sm font-medium text-white">Nenhum e-book encontrado</p>
         <p class="text-xs text-textMuted mt-1 max-w-xs">
