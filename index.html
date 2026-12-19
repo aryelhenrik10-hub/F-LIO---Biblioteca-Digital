@@ -1633,7 +1633,19 @@
     // Inicialização geral
     window.addEventListener('DOMContentLoaded', async () => {
       applyTheme();
-      injectPWAManifest();
+      // Gera apenas o favicon e apple-touch-icon (sem criar manifesto blob duplicado)
+      const icon192 = generatePngIconDataUrl(192);
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.href = icon192;
+      document.head.appendChild(appleLink);
+
+      const favLink = document.createElement('link');
+      favLink.rel = 'icon';
+      favLink.type = 'image/png';
+      favLink.href = icon192;
+      document.head.appendChild(favLink);
+
       // Registra o Service Worker real para habilitar instalação nativa no celular
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
