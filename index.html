@@ -1462,80 +1462,74 @@
             id: 'book-' + Date.now(),
             title: document.getElementById('input-book-title').value.trim(),
             author: document.getElementById('input-book-author').value.trim(),
-            folder: document.getElementById('input-book-folder').value || 'Tecnologia',
-            currentPage: 1,
-            totalPages: 1,
-            progress: 0,
-            favorite: false,
-            isDemo: false,
-            pdfData: arrayBuffer,
-            lastRead: Date.now()
-          };
+    // Injeta manifesto PWA dinamicamente com ícone PNG real gerado via Canvas
+    // (resolve o problema de "bolinha branca" em celulares Android/iOS que não leem SVG no manifest)
+    function generatePngIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
 
-          await dbPut(STORE_BOOKS, newBook);
-          closeModal('modal-import');
-          play8BitSound('success');
-          await loadData();
-          showToast('PDF salvo localmente com sucesso!');
-        } catch (err) {
-          console.error('Erro ao importar:', err);
-          showToast('Não foi possível salvar o PDF.');
-        } finally {
-          btnSubmit.disabled = false;
-          btnSubmit.textContent = 'Salvar no Dispositivo (Offline)';
-          fileInput.value = '';
-        }
-      });
+      // Fundo preto monocromático (#0D0D0D)
+      ctx.fillStyle = '#0D0D0D';
+      ctx.fillRect(0, 0, size, size);
 
-      // Controles do Leitor
-      document.getElementById('btn-close-reader').addEventListener('click', () => {
-        play8BitSound('click');
-        closeReader();
-      });
-      document.getElementById('btn-prev-page').addEventListener('click', () => {
-        if (currentPage > 1) {
-          currentPage--;
-          play8BitSound('page');
-          renderPdfPage(currentPage);
-        }
-      });
-      document.getElementById('btn-next-page').addEventListener('click', () => {
-        if (currentPage < totalPages) {
-          currentPage++;
-          play8BitSound('page');
-          renderPdfPage(currentPage);
-        }
-      });
-      document.getElementById('btn-zoom-in').addEventListener('click', () => {
-        if (!pdfDoc) return;
-        currentScale = Math.min(currentScale + 0.25, 2.5);
-        play8BitSound('click');
-        renderPdfPage(currentPage);
-      });
-      document.getElementById('btn-zoom-out').addEventListener('click', () => {
-        if (!pdfDoc) return;
-        currentScale = Math.max(currentScale - 0.25, 0.6);
-        play8BitSound('click');
-        renderPdfPage(currentPage);
-      });
+      // Desenha a logotipo do FÓLIO (livro minimalista) centralizada
+      const s = size / 24;
+      ctx.save();
+      ctx.translate(size * 0.22, size * 0.20);
+      ctx.scale(0.56, 0.56);
 
-      // Slider de progresso para livros demo
-      document.getElementById('demo-progress-slider').addEventListener('input', async (e) => {
-        const val = parseInt(e.target.value, 10);
-        document.getElementById('demo-progress-label').textContent = `${val}%`;
-        document.getElementById('reader-subtitle').textContent = `Modo Demonstração • ${val}% lido`;
-        if (currentBook) {
-          currentBook.progress = val;
-          currentBook.currentPage = val;
-          await dbPut(STORE_BOOKS, currentBook);
-        }
-      });
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2 * s;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Corpo do livro
+      ctx.beginPath();
+      ctx.moveTo(6.5 * s, 2 * s);
+      ctx.lineTo(20 * s, 2 * s);
+      ctx.lineTo(20 * s, 22 * s);
+      ctx.lineTo(6.5 * s, 22 * s);
+      ctx.arc(6.5 * s, 19.5 * s, 2.5 * s, Math.PI * 0.5, Math.PI * 1.5, false);
+      ctx.lineTo(20 * s, 17 * s);
+      ctx.stroke();
+
+      // Lombada esquerda
+      ctx.beginPath();
+      ctx.moveTo(4 * s, 19.5 * s);
+      ctx.lineTo(4 * s, 4.5 * s);
+      ctx.arc(6.5 * s, 4.5 * s, 2.5 * s, Math.PI, Math.PI * 1.5, false);
+      ctx.stroke();
+
+      // Linhas internas
+      ctx.beginPath();
+      ctx.moveTo(10 * s, 6 * s);
+      ctx.lineTo(16 * s, 6 * s);
+      ctx.moveTo(10 * s, 10 * s);
+      ctx.lineTo(14 * s, 10 * s);
+      ctx.stroke();
+
+      ctx.restore();
+      return canvas.toDataURL('image/png');
     }
 
-    // Injeta manifesto PWA dinamicamente (para arquivo único)
     function injectPWAManifest() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0D0D0D"/><g fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" transform="translate(116, 108) scale(11.5)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M10 6h6"/><path d="M10 10h4"/></g></svg>`;
-      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const icon192 = generatePngIconDataUrl(192);
+      const icon512 = generatePngIconDataUrl(512);
+
+      // Apple Touch Icon (para iPhone / Safari)
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.href = icon192;
+      document.head.appendChild(appleLink);
+
+      // Favicon da aba
+      const favLink = document.createElement('link');
+      favLink.rel = 'icon';
+      favLink.type = 'image/png';
+      favLink.href = icon192;
+      document.head.appendChild(favLink);
 
       const manifest = {
         name: 'FÓLIO — Biblioteca Digital',
@@ -1547,9 +1541,15 @@
         description: 'Aplicativo pessoal de leitura e catalogação de e-books em PDF 100% offline.',
         icons: [
           {
-            src: iconDataUrl,
+            src: icon192,
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: icon512,
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]
