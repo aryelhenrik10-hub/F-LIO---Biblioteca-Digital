@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0D0D0D" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
   <title>FÓLIO — Biblioteca Digital</title>
 
   <!-- Tailwind CSS -->
@@ -1462,6 +1463,73 @@
             id: 'book-' + Date.now(),
             title: document.getElementById('input-book-title').value.trim(),
             author: document.getElementById('input-book-author').value.trim(),
+            folder: document.getElementById('input-book-folder').value || 'Geral',
+            progress: 0,
+            currentPage: 1,
+            totalPages: 1,
+            favorite: false,
+            lastRead: Date.now(),
+            pdfData: arrayBuffer
+          };
+
+          await dbPut(STORE_BOOKS, newBook);
+          play8BitSound('success');
+          closeModal('modal-import');
+          await loadData();
+          showToast('PDF salvo no dispositivo!');
+        } catch (err) {
+          console.error('Erro ao importar PDF:', err);
+          showToast('Erro ao salvar o arquivo PDF.');
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Salvar no Dispositivo (Offline)';
+        }
+      });
+
+      // Controles do Leitor de PDF
+      document.getElementById('btn-close-reader').addEventListener('click', () => {
+        play8BitSound('click');
+        closeReader();
+      });
+
+      document.getElementById('btn-prev-page').addEventListener('click', () => {
+        if (currentPage <= 1 || isRendering) return;
+        currentPage--;
+        play8BitSound('page');
+        renderPdfPage(currentPage);
+      });
+
+      document.getElementById('btn-next-page').addEventListener('click', () => {
+        if (currentPage >= totalPages || isRendering) return;
+        currentPage++;
+        play8BitSound('page');
+        renderPdfPage(currentPage);
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        if (!pdfDoc || isRendering) return;
+        currentScale = Math.min(currentScale + 0.25, 3.0);
+        play8BitSound('click');
+        renderPdfPage(currentPage);
+      });
+
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        if (!pdfDoc || isRendering) return;
+        currentScale = Math.max(currentScale - 0.25, 0.5);
+        play8BitSound('click');
+        renderPdfPage(currentPage);
+      });
+
+      document.getElementById('demo-progress-slider').addEventListener('input', async (e) => {
+        if (!currentBook) return;
+        const val = parseInt(e.target.value, 10) || 0;
+        currentBook.progress = val;
+        document.getElementById('demo-progress-label').textContent = `${val}%`;
+        document.getElementById('reader-subtitle').textContent = `Modo Demonstração • ${val}% lido`;
+        await dbPut(STORE_BOOKS, currentBook);
+      });
+    }
+
     // Injeta manifesto PWA dinamicamente com ícone PNG real gerado via Canvas
     // (resolve o problema de "bolinha branca" em celulares Android/iOS que não leem SVG no manifest)
     function generatePngIconDataUrl(size) {
@@ -1566,6 +1634,12 @@
     window.addEventListener('DOMContentLoaded', async () => {
       applyTheme();
       injectPWAManifest();
+      // Registra o Service Worker real para habilitar instalação nativa no celular
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service Worker não registrado neste ambiente:', err);
+        });
+      }
       bindEvents();
       try {
         await initDB();
