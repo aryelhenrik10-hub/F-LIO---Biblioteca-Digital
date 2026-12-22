@@ -1,0 +1,9 @@
+FÓLIO — versão reorganizada
+
+1. Extraia todos os arquivos deste ZIP.
+2. Envie index.html, manifest.json, icon.svg e sw.js para a raiz do repositório GitHub Pages, substituindo os antigos.
+3. Publique as alterações e abra o aplicativo novamente com conexão à internet para receber a nova versão.
+
+A atualização mantém o banco IndexedDB já existente no navegador. Não limpe os dados do site, pois ali ficam os PDFs, pastas, favoritos, progresso e marcadores.
+
+Novidades: layout responsivo reorganizado; menu de três pontos corrigido com fechamento ao tocar fora; opções para renomear título, adicionar/editar/apagar marcador e alterar cor do cartão; temas Aurora Boreal e Verde Floresta com paletas e texturas distintas.
