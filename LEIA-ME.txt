@@ -1,0 +1,26 @@
+FÓLIO — VERSÃO CORRIGIDA PARA GITHUB PAGES
+
+1. Extraia este ZIP.
+2. Entre na pasta extraída e envie os QUATRO arquivos abaixo para a RAIZ do repositório:
+   - index.html
+   - manifest.json
+   - sw.js
+   - icon.svg
+3. No GitHub, abra Settings > Pages e confirme Deploy from a branch, sua branch principal e /(root).
+4. Aguarde a publicação e abra novamente o endereço do FÓLIO.
+
+ATUALIZAÇÃO DO CACHE
+Esta versão atualiza o Service Worker para v3 e tenta substituir a versão antiga automaticamente.
+Depois da publicação, feche a aba/app do FÓLIO e abra o endereço novamente com conexão à internet.
+
+IMPORTANTE SOBRE OS DADOS
+Os PDFs, pastas, progresso e marcadores continuam no IndexedDB do navegador/dispositivo.
+Não limpe os dados do site nem desinstale o navegador antes de exportar/recuperar os PDFs, pois isso pode apagar sua biblioteca local.
+Os dados não são sincronizados automaticamente entre aparelhos.
+
+O que foi corrigido:
+- Service Worker com pré-cache tolerante a arquivos ausentes, atualização v3 e descarte de caches antigos.
+- Verificação de atualização do Service Worker sem cache HTTP antigo.
+- Leitor PDF com CDN alternativo (cdnjs / jsDelivr).
+- Preferências com tratamento de erro caso localStorage esteja bloqueado.
+- Marcadores de páginas mantidos, sem alteração do banco IndexedDB.
